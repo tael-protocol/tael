@@ -1,13 +1,15 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Button } from "@/components/atoms/Button";
 import { useTrainChat } from "@/components/site/TrainWorkspace";
 
 type WorkspacePaneProps = {
   title?: string;
+  children?: ReactNode;
 };
 
-export default function WorkspacePane({ title }: WorkspacePaneProps) {
+export default function WorkspacePane({ title, children }: WorkspacePaneProps) {
   const trainChat = useTrainChat();
 
   return (
@@ -29,6 +31,7 @@ export default function WorkspacePane({ title }: WorkspacePaneProps) {
           ) : null}
         </div>
       ) : null}
+      {children ? <div className="min-h-0 flex-1 overflow-y-auto">{children}</div> : null}
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ContentLibrary from "@/components/site/ContentLibrary";
 import WorkspacePane from "@/components/site/WorkspacePane";
 
 export const metadata: Metadata = {
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default function ContentPage() {
-  return <WorkspacePane title="Content" />;
+  return (
+    <WorkspacePane title="Content">
+      <ContentLibrary />
+    </WorkspacePane>
+  );
 }
