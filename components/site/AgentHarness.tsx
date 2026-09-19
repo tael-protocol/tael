@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import AgentScreen from "@/components/primitives/AgentScreen";
 import ApprovalCard from "@/components/primitives/ApprovalCard";
@@ -12,7 +13,6 @@ import PromptBar from "@/components/primitives/PromptBar";
 import RecommendationCard from "@/components/primitives/RecommendationCard";
 import RecordsTable from "@/components/primitives/RecordsTable";
 import SelectionActions from "@/components/primitives/SelectionActions";
-import SidebarNav from "@/components/primitives/SidebarNav";
 import StreamingText from "@/components/primitives/StreamingText";
 import TaskRows from "@/components/primitives/TaskRows";
 import ThinkingState from "@/components/primitives/ThinkingState";
@@ -671,40 +671,36 @@ function PropertyConfig({ view, onClose }: { view: string; onClose: () => void }
   );
 }
 
-export default function AgentHarness() {
+type AgentChatContextValue = {
+  chats: Chat[];
+  activeId: number;
+  setActiveId: (id: number) => void;
+  chat: Chat;
+  active: boolean;
+  send: (text: string, scenarioId: ScenarioId) => void;
+  newChat: () => void;
+  closeChat: (id: number) => void;
+  replay: Record<number, number>;
+};
+
+const AgentChatContext = createContext<AgentChatContextValue | null>(null);
+
+function useAgentChat(): AgentChatContextValue {
+  const value = useContext(AgentChatContext);
+  if (!value) throw new Error("useAgentChat must be used within AgentChatProvider");
+  return value;
+}
+
+export function AgentChatProvider({ children }: { children: ReactNode }) {
   const [chats, setChats] = useState<Chat[]>([{ id: 1, title: null, messages: [] }]);
   const [activeId, setActiveId] = useState(1);
-  const [offset, setOffset] = useState(0);
-  /* spreadsheet: which view/property is open in the right inspector (null = chat) */
-  const [propView, setPropView] = useState<string | null>(null);
+  const searchParams = useSearchParams();
   const chatIdRef = useRef(1);
   const msgIdRef = useRef(0);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const composerRef = useRef<HTMLDivElement>(null);
-  const [composerH, setComposerH] = useState(150);
+  const [replay, setReplay] = useState<Record<number, number>>({});
 
   const chat = chats.find((c) => c.id === activeId) ?? chats[0];
   const active = chat.messages.length > 0;
-
-  /* right-hand pane: the latest assistant message that carries one */
-  const [closedPaneId, setClosedPaneId] = useState(0);
-  const lastPaneMsg = [...chat.messages]
-    .reverse()
-    .find(
-      (m): m is Extract<Msg, { role: "assistant" }> =>
-        m.role === "assistant" && !!SCENARIOS[m.scenarioId].Pane,
-    );
-  const paneMsg = lastPaneMsg && lastPaneMsg.id !== closedPaneId ? lastPaneMsg : null;
-  const paneScenario = paneMsg ? SCENARIOS[paneMsg.scenarioId] : null;
-
-  /* spreadsheet workspace: table becomes the main pane, chat docks to the right */
-  const workspaceMsg = [...chat.messages]
-    .reverse()
-    .find(
-      (m): m is Extract<Msg, { role: "assistant" }> =>
-        m.role === "assistant" && !!SCENARIOS[m.scenarioId].Workspace,
-    );
-  const workspaceScenario = workspaceMsg ? SCENARIOS[workspaceMsg.scenarioId] : null;
 
   const appendExchange = (target: Chat, text: string, scenarioId: ScenarioId): Chat => ({
     ...target,
@@ -723,7 +719,6 @@ export default function AgentHarness() {
 
   /* reopening an existing chat replays it; otherwise recents open in a
    * fresh chat unless the current one is empty */
-  const [replay, setReplay] = useState<Record<number, number>>({});
   const pickRecent = (scenarioId: ScenarioId, label: string, prompt = label) => {
     posthog.capture("harness_recent_chat_opened");
     const existing = chats.find((c) => c.title === label);
@@ -763,6 +758,32 @@ export default function AgentHarness() {
     setActiveId(id);
   };
 
+  const newChatRef = useRef(newChat);
+  const pickRecentRef = useRef(pickRecent);
+  newChatRef.current = newChat;
+  pickRecentRef.current = pickRecent;
+
+  useEffect(() => {
+    const onNew = () => newChatRef.current();
+    const onPick = (event: Event) => {
+      const detail = (event as CustomEvent<{ id: string; label: string; prompt?: string }>).detail;
+      pickRecentRef.current(detail.id as ScenarioId, detail.label, detail.prompt);
+    };
+    window.addEventListener("tael-new-chat", onNew);
+    window.addEventListener("tael-pick-recent", onPick);
+    return () => {
+      window.removeEventListener("tael-new-chat", onNew);
+      window.removeEventListener("tael-pick-recent", onPick);
+    };
+  }, []);
+
+  useEffect(() => {
+    const recent = searchParams.get("recent");
+    if (!recent) return;
+    const item = RECENTS.find((entry) => entry.id === recent);
+    if (item) pickRecentRef.current(item.id, item.label, item.prompt);
+  }, [searchParams]);
+
   const closeChat = (id: number) => {
     const remaining = chats.filter((c) => c.id !== id);
     if (remaining.length === 0) {
@@ -774,6 +795,21 @@ export default function AgentHarness() {
     setChats(remaining);
     if (id === activeId) setActiveId(remaining[remaining.length - 1].id);
   };
+
+  return (
+    <AgentChatContext.Provider
+      value={{ chats, activeId, setActiveId, chat, active, send, newChat, closeChat, replay }}
+    >
+      {children}
+    </AgentChatContext.Provider>
+  );
+}
+
+function ChatThread({ narrow }: { narrow: boolean }) {
+  const { chat, active, activeId, send, replay } = useAgentChat();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
+  const [composerH, setComposerH] = useState(150);
 
   useEffect(() => {
     if (!active) return;
@@ -832,48 +868,7 @@ export default function AgentHarness() {
     };
   }, [active, activeId]);
 
-  /* switching threads returns the inspector to the chat */
-  useEffect(() => setPropView(null), [activeId]);
-
-  /* the tab bar rides the top of the main pane in both layouts */
-  const tabBar = (
-    <div className="flex h-11 shrink-0 items-center gap-1 overflow-x-auto border-b border-line px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {chats.map((c) => (
-        <div
-          key={c.id}
-          /* fixed width so every close button sits in the same spot — you can
-           * close a run of tabs without chasing the next × across the bar */
-          className={`group/tab flex h-7 w-36 shrink-0 items-center gap-0.5 rounded-[7px] pl-2.5 pr-0.5 text-[12.5px] font-medium transition-colors duration-100 ${
-            c.id === activeId ? "bg-hover-2 text-ink" : "text-ink-2 hover:bg-hover hover:text-ink"
-          }`}
-        >
-          <button type="button" aria-pressed={c.id === activeId} onClick={() => setActiveId(c.id)} title={c.title ?? "New chat"} className="min-w-0 flex-1 text-left">
-            <span className="block truncate">{c.title ?? "New chat"}</span>
-          </button>
-          <button
-            type="button"
-            aria-label="Close tab"
-            onClick={() => closeChat(c.id)}
-            className="-my-1 flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-3 transition-[background-color,color] duration-100 hover:bg-hover-2 hover:text-ink"
-          >
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M18 6L6 18M6 6l12 12" /></svg>
-          </button>
-        </div>
-      ))}
-      <button
-        type="button"
-        aria-label="New chat"
-        onClick={newChat}
-        className="ml-0.5 flex size-7 shrink-0 items-center justify-center rounded-[7px] text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
-      >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
-      </button>
-    </div>
-  );
-
-  /* the message thread + composer — reused as the main column (wide) or the
-   * docked assistant panel in spreadsheet mode (narrow) */
-  const renderThread = (narrow: boolean) => (
+  return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div
@@ -919,25 +914,80 @@ export default function AgentHarness() {
       </div>
     </div>
   );
+}
+
+export function ChatDock() {
+  return (
+    <aside className="hidden w-[400px] shrink-0 flex-col overflow-hidden rounded-[14px] border border-line bg-page lg:flex">
+      <div className="flex h-11 shrink-0 items-center border-b border-line px-4">
+        <span className="text-[13px] font-semibold text-ink">Chat</span>
+      </div>
+      <ChatThread narrow />
+    </aside>
+  );
+}
+
+export default function AgentHarness() {
+  const { chats, activeId, setActiveId, chat, active, send, newChat, closeChat, replay } = useAgentChat();
+  const [offset, setOffset] = useState(0);
+  const [propView, setPropView] = useState<string | null>(null);
+  const [closedPaneId, setClosedPaneId] = useState(0);
+
+  const lastPaneMsg = [...chat.messages]
+    .reverse()
+    .find(
+      (m): m is Extract<Msg, { role: "assistant" }> =>
+        m.role === "assistant" && !!SCENARIOS[m.scenarioId].Pane,
+    );
+  const paneMsg = lastPaneMsg && lastPaneMsg.id !== closedPaneId ? lastPaneMsg : null;
+  const paneScenario = paneMsg ? SCENARIOS[paneMsg.scenarioId] : null;
+
+  const workspaceMsg = [...chat.messages]
+    .reverse()
+    .find(
+      (m): m is Extract<Msg, { role: "assistant" }> =>
+        m.role === "assistant" && !!SCENARIOS[m.scenarioId].Workspace,
+    );
+  const workspaceScenario = workspaceMsg ? SCENARIOS[workspaceMsg.scenarioId] : null;
+
+  useEffect(() => setPropView(null), [activeId]);
+
+  const tabBar = (
+    <div className="flex h-11 shrink-0 items-center gap-1 overflow-x-auto border-b border-line px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {chats.map((c) => (
+        <div
+          key={c.id}
+          className={`group/tab flex h-7 w-36 shrink-0 items-center gap-0.5 rounded-[7px] pl-2.5 pr-0.5 text-[12.5px] font-medium transition-colors duration-100 ${
+            c.id === activeId ? "bg-hover-2 text-ink" : "text-ink-2 hover:bg-hover hover:text-ink"
+          }`}
+        >
+          <button type="button" aria-pressed={c.id === activeId} onClick={() => setActiveId(c.id)} title={c.title ?? "New chat"} className="min-w-0 flex-1 text-left">
+            <span className="block truncate">{c.title ?? "New chat"}</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Close tab"
+            onClick={() => closeChat(c.id)}
+            className="-my-1 flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-3 transition-[background-color,color] duration-100 hover:bg-hover-2 hover:text-ink"
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M18 6L6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        aria-label="New chat"
+        onClick={newChat}
+        className="ml-0.5 flex size-7 shrink-0 items-center justify-center rounded-[7px] text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+    </div>
+  );
 
   return (
-    <main className="flex h-[100dvh] gap-0 bg-canvas p-2.5 text-ink lg:pl-0">
-      <SidebarNav
-        fill
-        className="hidden lg:flex"
-        recents={RECENTS}
-        activeTitle={chat.title}
-        onPick={(id, label, prompt) => pickRecent(id as ScenarioId, label, prompt)}
-        onNewChat={newChat}
-        footerLabel="Gallery"
-        onFooterClick={() => {
-          window.location.assign("/gallery");
-        }}
-      />
-
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        {/* panels row — main pane + docked side pane */}
-        <div className="flex min-h-0 flex-1 gap-2.5">
+    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+      <div className="flex min-h-0 flex-1 gap-2.5">
           {workspaceScenario ? (
             <>
               {/* main pane — the live spreadsheet */}
@@ -973,29 +1023,23 @@ export default function AgentHarness() {
                 </div>
               </section>
 
-              {/* right inspector — assistant chat, or a property configurator when a view is selected */}
-              <aside
-                className="hidden w-[400px] shrink-0 flex-col overflow-hidden rounded-[14px] border border-line bg-page lg:flex"
-                style={{ animation: "fade-up 400ms cubic-bezier(0.23,1,0.32,1) both" }}
-              >
-                {propView ? (
+              {propView ? (
+                <aside
+                  className="hidden w-[400px] shrink-0 flex-col overflow-hidden rounded-[14px] border border-line bg-page lg:flex"
+                  style={{ animation: "fade-up 400ms cubic-bezier(0.23,1,0.32,1) both" }}
+                >
                   <PropertyConfig view={propView} onClose={() => setPropView(null)} />
-                ) : (
-                  <>
-                    <div className="flex h-11 shrink-0 items-center border-b border-line px-4">
-                      <span className="text-[13px] font-semibold text-ink">Chat</span>
-                    </div>
-                    {renderThread(true)}
-                  </>
-                )}
-              </aside>
+                </aside>
+              ) : (
+                <ChatDock />
+              )}
             </>
           ) : (
             <>
               <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[14px] border border-line bg-page">
                 {tabBar}
                 {active ? (
-                  renderThread(false)
+                  <ChatThread narrow={false} />
                 ) : (
                   <div className="min-h-0 flex-1 overflow-y-auto">
                     <EmptyState onSend={send} shuffle={() => setOffset((current) => (current + 3) % SUGGESTION_POOL.length)} offset={offset} />
@@ -1041,6 +1085,5 @@ export default function AgentHarness() {
           )}
         </div>
       </div>
-    </main>
   );
 }

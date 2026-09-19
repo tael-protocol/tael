@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
+  Book,
   Check,
   EditPencil,
+  Flask,
   Home,
   LogOut,
   NavArrowDown,
+  NavArrowRight,
   Plus,
+  Rocket,
   Search,
   Settings,
   SidebarCollapse,
@@ -31,6 +35,24 @@ const NAV_ITEMS = [
   { key: "home", label: "Home", icon: <Home width={18} height={18} strokeWidth={1.7} /> },
   { key: "invite", label: "Invite users", icon: <UserPlus width={18} height={18} strokeWidth={1.7} />, count: "3/10" },
 ];
+
+type RailChild = { key: string; label: string };
+
+const TRAIN_ITEMS: RailChild[] = [
+  { key: "train-content", label: "Content" },
+  { key: "train-guidance", label: "Guidance" },
+  { key: "train-tasks", label: "Tasks" },
+  { key: "train-suggestions", label: "Suggestions" },
+];
+
+const DEPLOY_ITEMS: RailChild[] = [
+  { key: "deploy-humans", label: "Humans" },
+  { key: "deploy-agents", label: "Agents" },
+];
+
+function isChildNav(items: readonly RailChild[], nav: string) {
+  return items.some((item) => item.key === nav);
+}
 
 export type SidebarRecent = {
   id: string;
@@ -105,18 +127,23 @@ function RailButton({
   label,
   active = false,
   count,
+  trailing,
+  expanded,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
   active?: boolean;
   count?: string;
+  trailing?: ReactNode;
+  expanded?: boolean;
   onClick?: () => void;
 }) {
   return (
     <button
       data-row
       type="button"
+      aria-expanded={expanded}
       onClick={onClick}
       className={`sidebar-row relative z-10 mx-2 flex h-8 items-center rounded-[8px] px-2 text-left
         transition-[width,background-color,color,transform] duration-150 active:scale-[0.98]
@@ -133,7 +160,85 @@ function RailButton({
           {count}
         </span>
       )}
+      {trailing}
     </button>
+  );
+}
+
+const RAIL_CHILD_ROW = 40;
+
+function RailAccordion({
+  icon,
+  label,
+  items,
+  expanded,
+  active,
+  currentNav,
+  collapsed,
+  onToggle,
+  onSelect,
+}: {
+  icon: ReactNode;
+  label: string;
+  items: readonly RailChild[];
+  expanded: boolean;
+  active: boolean;
+  currentNav: string;
+  collapsed: boolean;
+  onToggle: () => void;
+  onSelect: (key: string) => void;
+}) {
+  const open = !collapsed && expanded;
+  const maxHeight = items.length * RAIL_CHILD_ROW;
+
+  return (
+    <>
+      <RailButton
+        icon={icon}
+        label={label}
+        active={active}
+        expanded={open}
+        onClick={onToggle}
+        trailing={
+          <span
+            className={`sidebar-copy flex size-5 shrink-0 items-center justify-center text-ink-3 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              open ? "rotate-90" : ""
+            }`}
+          >
+            <NavArrowRight width={14} height={14} strokeWidth={1.8} />
+          </span>
+        }
+      />
+      <div
+        className={`overflow-hidden transition-[max-height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          open ? "" : "pointer-events-none"
+        }`}
+        style={{ maxHeight: open ? maxHeight : 0 }}
+        aria-hidden={!open}
+      >
+        <div className="flex flex-col gap-px pb-0.5">
+          {items.map((item) => {
+            const itemActive = currentNav === item.key;
+            return (
+              <button
+                key={item.key}
+                data-row
+                type="button"
+                tabIndex={open ? 0 : -1}
+                onClick={() => onSelect(item.key)}
+                className={`sidebar-row relative z-10 mx-2 flex h-8 items-center rounded-[8px] pr-2 pl-[34px] text-left
+                  transition-[width,background-color,color,transform] duration-150 active:scale-[0.98]
+                  ${itemActive ? "bg-hover-2 group-hover/glide:bg-transparent" : ""}`}
+              >
+                <span className={`sidebar-copy min-w-0 flex-1 truncate text-[14px] font-medium ${itemActive ? "text-ink" : "text-ink-2"}`}>
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -221,6 +326,10 @@ export default function SidebarNav({
     setInternalNav(key);
     onNavigate?.(key);
   };
+  const [trainExpanded, setTrainExpanded] = useState(() => isChildNav(TRAIN_ITEMS, activeNav ?? "chats"));
+  const [deployExpanded, setDeployExpanded] = useState(() => isChildNav(DEPLOY_ITEMS, activeNav ?? "chats"));
+  const trainActive = currentNav === "train" || isChildNav(TRAIN_ITEMS, currentNav);
+  const deployActive = currentNav === "deploy" || isChildNav(DEPLOY_ITEMS, currentNav);
   const [demoActiveTitle, setDemoActiveTitle] = useState<string | null>(null);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [workspacePosition, setWorkspacePosition] = useState({ top: 0, left: 0 });
@@ -253,6 +362,8 @@ export default function SidebarNav({
     setWorkspaceOpen(false);
     setSearchOpen(false);
     setQuery("");
+    setTrainExpanded(false);
+    setDeployExpanded(false);
   };
 
   return (
@@ -332,16 +443,53 @@ export default function SidebarNav({
               onNewChat?.();
             }}
           />
-          {NAV_ITEMS.map((item) => (
-            <RailButton
-              key={item.key}
-              icon={item.icon}
-              label={item.label}
-              count={item.count}
-              active={currentNav === item.key}
-              onClick={() => selectNav(item.key)}
-            />
-          ))}
+          <RailButton
+            icon={NAV_ITEMS[0].icon}
+            label={NAV_ITEMS[0].label}
+            active={currentNav === "home"}
+            onClick={() => selectNav("home")}
+          />
+          <RailAccordion
+            icon={<Book width={18} height={18} strokeWidth={1.7} />}
+            label="Train"
+            items={TRAIN_ITEMS}
+            expanded={trainExpanded}
+            active={trainActive}
+            currentNav={currentNav}
+            collapsed={collapsed}
+            onToggle={() => setTrainExpanded((open) => !open)}
+            onSelect={(key) => {
+              setTrainExpanded(true);
+              selectNav(key);
+            }}
+          />
+          <RailButton
+            icon={<Flask width={18} height={18} strokeWidth={1.7} />}
+            label="Test"
+            active={currentNav === "test"}
+            onClick={() => selectNav("test")}
+          />
+          <RailAccordion
+            icon={<Rocket width={18} height={18} strokeWidth={1.7} />}
+            label="Deploy"
+            items={DEPLOY_ITEMS}
+            expanded={deployExpanded}
+            active={deployActive}
+            currentNav={currentNav}
+            collapsed={collapsed}
+            onToggle={() => setDeployExpanded((open) => !open)}
+            onSelect={(key) => {
+              setDeployExpanded(true);
+              selectNav(key);
+            }}
+          />
+          {/* <RailButton
+            icon={NAV_ITEMS[1].icon}
+            label={NAV_ITEMS[1].label}
+            count={NAV_ITEMS[1].count}
+            active={currentNav === "invite"}
+            onClick={() => selectNav("invite")}
+          /> */}
         </GlideGroup>
 
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto">

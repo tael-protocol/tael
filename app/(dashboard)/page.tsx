@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import AgentHarness from "@/components/site/AgentHarness";
 
 export const metadata: Metadata = {
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <AgentHarness />;
+  return (
+    <Suspense>
+      <AgentHarness />
+    </Suspense>
+  );
 }
