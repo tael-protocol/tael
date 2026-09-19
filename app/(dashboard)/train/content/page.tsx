@@ -6,5 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function ContentPage() {
-  return <WorkspacePane title="Content" chat />;
+  return <WorkspacePane title="Content" />;
 }

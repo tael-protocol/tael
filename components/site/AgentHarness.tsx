@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
+import { Refresh } from "iconoir-react";
 import posthog from "posthog-js";
 import AgentScreen from "@/components/primitives/AgentScreen";
 import ApprovalCard from "@/components/primitives/ApprovalCard";
@@ -679,6 +680,7 @@ type AgentChatContextValue = {
   active: boolean;
   send: (text: string, scenarioId: ScenarioId) => void;
   newChat: () => void;
+  restartChat: () => void;
   closeChat: (id: number) => void;
   replay: Record<number, number>;
 };
@@ -758,6 +760,12 @@ export function AgentChatProvider({ children }: { children: ReactNode }) {
     setActiveId(id);
   };
 
+  const restartChat = () => {
+    const id = (chatIdRef.current += 1);
+    setChats((current) => current.map((c) => (c.id === activeId ? { id, title: null, messages: [] } : c)));
+    setActiveId(id);
+  };
+
   const newChatRef = useRef(newChat);
   const pickRecentRef = useRef(pickRecent);
   newChatRef.current = newChat;
@@ -798,7 +806,7 @@ export function AgentChatProvider({ children }: { children: ReactNode }) {
 
   return (
     <AgentChatContext.Provider
-      value={{ chats, activeId, setActiveId, chat, active, send, newChat, closeChat, replay }}
+      value={{ chats, activeId, setActiveId, chat, active, send, newChat, restartChat, closeChat, replay }}
     >
       {children}
     </AgentChatContext.Provider>
@@ -820,7 +828,7 @@ function ChatThread({ narrow }: { narrow: boolean }) {
   /* the composer floats over the thread (ChatGPT-style), so the thread pads its
    * bottom by the composer's height — that lets the last message rest flush with
    * the bar and older content scroll behind it. Measure it as it changes. */
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = composerRef.current;
     if (!el) return;
     const measure = () => setComposerH(el.offsetHeight);
@@ -870,33 +878,45 @@ function ChatThread({ narrow }: { narrow: boolean }) {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      {narrow && !active ? (
         <div
-          className={`flex flex-col gap-8 pt-8 ${narrow ? "px-4" : "px-4 sm:px-8 lg:px-12"}`}
-          /* pad the bottom by the floating composer's height so the last message
-             can rest flush with the bar and older content scrolls behind it */
-          style={{ paddingBottom: composerH + 16 }}
+          className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center px-6 text-center"
+          style={{ bottom: composerH }}
         >
-          {chat.messages.map((message) => {
-            const full = !narrow && message.role === "assistant" && SCENARIOS[message.scenarioId].fullBleed;
-            return (
-              <div key={message.id} className={narrow || full ? "w-full" : "mx-auto w-full max-w-[720px]"}>
-                {message.role === "user" ? (
-                  <UserBubble text={message.text} />
-                ) : (
-                  <AssistantResponse key={`${message.id}-${replay[chat.id] ?? 0}`} scenarioId={message.scenarioId} />
-                )}
-              </div>
-            );
-          })}
+          <p className="text-[13.5px] font-medium leading-[1.45] text-[#14161a] dark:text-ink">
+            Ask Tael a question your customers might ask, to
+            <br />
+            preview its response.
+          </p>
         </div>
-      </div>
+      ) : (
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div
+            className={`flex flex-col gap-8 pt-8 ${narrow ? "px-4" : "px-4 sm:px-8 lg:px-12"}`}
+            style={{ paddingBottom: composerH + 16 }}
+          >
+            {chat.messages.map((message) => {
+              const full = !narrow && message.role === "assistant" && SCENARIOS[message.scenarioId].fullBleed;
+              return (
+                <div key={message.id} className={narrow || full ? "w-full" : "mx-auto w-full max-w-[720px]"}>
+                  {message.role === "user" ? (
+                    <UserBubble text={message.text} />
+                  ) : (
+                    <AssistantResponse key={`${message.id}-${replay[chat.id] ?? 0}`} scenarioId={message.scenarioId} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
-      {/* soft fade so content dissolves into the bar instead of hard-clipping */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0"
-        style={{ height: composerH + 32, background: "linear-gradient(to top, var(--page) 64%, transparent)" }}
-      />
+      {active ? (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0"
+          style={{ height: composerH + 32, background: "linear-gradient(to top, var(--page) 64%, transparent)" }}
+        />
+      ) : null}
 
       {/* the composer floats over the thread; content scrolls behind it */}
       <div
@@ -916,13 +936,27 @@ function ChatThread({ narrow }: { narrow: boolean }) {
   );
 }
 
-export function ChatDock() {
+export function ChatDock({ open = true }: { open?: boolean }) {
+  const { restartChat, activeId } = useAgentChat();
+
   return (
-    <aside className="hidden w-[400px] shrink-0 flex-col overflow-hidden rounded-[14px] border border-line bg-page lg:flex">
-      <div className="flex h-11 shrink-0 items-center border-b border-line px-4">
+    <aside
+      className={`w-[400px] shrink-0 flex-col overflow-hidden rounded-[14px] border border-line bg-page ${
+        open ? "hidden lg:flex" : "hidden"
+      }`}
+    >
+      <div className="flex h-11 shrink-0 items-center justify-between border-b border-line pr-2.5 pl-4">
         <span className="text-[13px] font-semibold text-ink">Chat</span>
+        <button
+          type="button"
+          aria-label="Restart chat"
+          onClick={restartChat}
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-field text-ink transition-colors duration-100 hover:bg-hover"
+        >
+          <Refresh width={16} height={16} strokeWidth={1.8} aria-hidden />
+        </button>
       </div>
-      <ChatThread narrow />
+      <ChatThread key={activeId} narrow />
     </aside>
   );
 }

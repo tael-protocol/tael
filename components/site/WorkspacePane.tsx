@@ -1,23 +1,34 @@
-import { ChatDock } from "@/components/site/AgentHarness";
+"use client";
+
+import { Button } from "@/components/atoms/Button";
+import { useTrainChat } from "@/components/site/TrainWorkspace";
 
 type WorkspacePaneProps = {
   title?: string;
-  chat?: boolean;
 };
 
-export default function WorkspacePane({ title, chat = false }: WorkspacePaneProps) {
+export default function WorkspacePane({ title }: WorkspacePaneProps) {
+  const trainChat = useTrainChat();
+
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-      <div className="flex min-h-0 flex-1 gap-2.5">
-        <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[14px] border border-line bg-page">
-          {title ? (
-            <div className="flex h-11 shrink-0 items-center border-b border-line px-3">
-              <span className="text-[12.5px] font-medium text-ink">{title}</span>
-            </div>
+    <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[14px] border border-line bg-page">
+      {title ? (
+        <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-line px-3">
+          <span className="text-[12.5px] font-medium text-ink">{title}</span>
+          {trainChat ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="hidden border border-line-strong shadow-none lg:inline-flex"
+              aria-pressed={trainChat.open}
+              onClick={trainChat.toggle}
+            >
+              Test
+            </Button>
           ) : null}
-        </section>
-        {chat ? <ChatDock /> : null}
-      </div>
-    </div>
+        </div>
+      ) : null}
+    </section>
   );
 }

@@ -6,5 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function GuidancePage() {
-  return <WorkspacePane title="Guidance" chat />;
+  return <WorkspacePane title="Guidance" />;
 }
