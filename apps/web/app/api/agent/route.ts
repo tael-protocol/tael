@@ -1,15 +1,21 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { Resend } from "resend";
 import { TAEL_SYSTEM_PROMPT } from "../../_components/agent/knowledge";
 
-// The site's Tael Agent. Talks to OpenRouter (OpenAI-compatible) so the model is
-// swappable with one key — default Gemini 2.5 Flash. Streams the reply back as
-// plain UTF-8 text deltas, which the widget appends to the assistant message.
+// The site's Tael Agent. Prefers Claude direct (Anthropic SDK) and falls back to
+// OpenRouter (OpenAI-compatible) when no Anthropic key is set — the same
+// direct-then-fallback shape the dashboard agents use. Either way it streams the
+// reply back as plain UTF-8 text deltas, which the widget appends to the
+// assistant message.
 // Node runtime: this route reads a server-only key and uses Resend (not edge-safe).
 export const runtime = "nodejs";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 // Swap the model with one env var (any OpenRouter slug), no code change.
 const MODEL = process.env.OPENROUTER_MODEL ?? "google/gemini-2.5-flash";
+// Same default as @tael/claude: the cheapest current Claude, which is the right
+// tier for short, high-volume support answers.
+const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL?.trim() || "claude-haiku-4-5";
 // Support answers are short; capping output keeps latency + cost down.
 const MAX_TOKENS = 500;
 
@@ -65,10 +71,13 @@ function textResponse(body: string, status = 200): Response {
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
+  const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
+  const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
+  if (!anthropicKey && !openRouterKey) {
     return new Response(
-      JSON.stringify({ error: "The assistant isn't configured yet (missing OPENROUTER_API_KEY)." }),
+      JSON.stringify({
+        error: "The assistant isn't configured yet (set ANTHROPIC_API_KEY or OPENROUTER_API_KEY).",
+      }),
       { status: 503, headers: { "content-type": "application/json" } },
     );
   }
@@ -89,6 +98,10 @@ export async function POST(request: Request) {
 
   // Last 20 turns is plenty of context and keeps cost predictable.
   const recent = messages.slice(-20);
+
+  // Claude direct when a key is set; OpenRouter otherwise.
+  if (anthropicKey) return streamFromClaude(anthropicKey, recent);
+
   const chatMessages = [
     { role: "system", content: TAEL_SYSTEM_PROMPT },
     ...recent.map((m) => ({ role: m.role, content: m.content })),
@@ -99,7 +112,7 @@ export async function POST(request: Request) {
     upstream = await fetch(OPENROUTER_URL, {
       method: "POST",
       headers: {
-        authorization: `Bearer ${apiKey}`,
+        authorization: `Bearer ${openRouterKey}`,
         "content-type": "application/json",
         // Optional attribution shown on OpenRouter; harmless if ignored.
         "HTTP-Referer": "https://taelprotocol.xyz",
@@ -159,6 +172,54 @@ export async function POST(request: Request) {
       } catch (error) {
         console.error("[agent] stream failed:", error);
         controller.enqueue(encoder.encode("Sorry, something went wrong. Please try again."));
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
+let anthropic: Anthropic | undefined;
+
+/**
+ * Stream a reply from Claude directly. Emits the same plain-text deltas as the
+ * OpenRouter path, so the widget doesn't care which provider answered.
+ */
+function streamFromClaude(apiKey: string, turns: AgentMessage[]): Response {
+  anthropic ??= new Anthropic({ apiKey });
+
+  // Anthropic takes the system prompt as its own parameter, and the first turn
+  // must be from the user — the widget opens with assistant bubbles, so drop any
+  // leading assistant turns rather than letting the request 400.
+  const firstUser = turns.findIndex((m) => m.role === "user");
+  const history = firstUser === -1 ? [] : turns.slice(firstUser);
+
+  const upstream = anthropic.messages.stream({
+    model: ANTHROPIC_MODEL,
+    max_tokens: MAX_TOKENS,
+    temperature: 0.4,
+    system: TAEL_SYSTEM_PROMPT,
+    messages: history.map((m) => ({ role: m.role, content: m.content })),
+  });
+
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const encoder = new TextEncoder();
+      try {
+        for await (const event of upstream) {
+          if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+            controller.enqueue(encoder.encode(event.delta.text));
+          }
+        }
+        controller.close();
+      } catch (error) {
+        console.error("[agent] claude stream failed:", error);
+        controller.enqueue(
+          encoder.encode("Sorry, the assistant is unavailable right now. Please try again."),
+        );
         controller.close();
       }
     },

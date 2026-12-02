@@ -4,6 +4,8 @@
   "globalDependencies": ["**/.env", "tsconfig.json"],
   "globalEnv": [
     "NODE_ENV",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_MODEL",
     "GEMINI_API_KEY",
     "GEMINI_MODEL",
     "OPENROUTER_API_KEY",
