@@ -66,7 +66,7 @@ tael-protocol/
 ├─ apps/                     # Deployable applications (not published to npm)
 │  ├─ api/                   # @tael/api     — Hono + tRPC modular monolith; the paid gateway
 │  ├─ capabilities/          # capabilities  — Tael's own first-party Stellar capabilities
-│  ├─ chat/                  # chat          — chat.taelprotocol.xyz, the signed-in assistant
+│  ├─ chat/                  # chat          — the signed-in assistant (not deployed yet)
 │  ├─ dashboard/             # dashboard     — Next.js 15 product console + Studio
 │  ├─ discord-bot/           # discord-bot   — calls capabilities from Discord
 │  └─ web/                   # web           — Next.js 15 marketing site + site agent
