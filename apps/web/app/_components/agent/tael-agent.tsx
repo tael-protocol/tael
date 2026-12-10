@@ -17,7 +17,7 @@ import { MessageBubble } from "./message-bubble";
 import { ChatSmileIcon, ChevronDownIcon, CloseIcon, SendIcon, TaelLogoMark } from "./icons";
 import { ensureNotifyPermission, playChime, sendBrowserNotification } from "./notify";
 import type { TaelAgentProps } from "./types";
-import { AgentCharacter } from "../../new/agent-character";
+import { AgentCharacter } from "../landing/agent-character";
 
 /** One-tap suggestion chip; turns solid white on hover (per the design). */
 const CHIP_CLASS =
@@ -36,8 +36,8 @@ export function TaelAgent({
   intro = INTRO_MESSAGE,
   suggestions = SUGGESTED_QUESTIONS,
 }: TaelAgentProps) {
-  // The new landing page (still at /new) uses the character as the launcher.
-  const onNewLanding = usePathname()?.startsWith("/new") ?? false;
+  // The homepage uses the character as the launcher.
+  const onHomepage = usePathname() === "/";
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
   const [draft, setDraft] = useState("");
@@ -292,14 +292,14 @@ export function TaelAgent({
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close the Tael assistant" : "Open the Tael assistant"}
         className={
-          onNewLanding
+          onHomepage
             ? // A quiet 48px disc: hairline ring, faint shadow, a 4% tint on hover. It clips the character, whose shoulders run out through the bottom edge.
               "group fixed bottom-9 right-9 z-[60] flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-white text-[#14161a] shadow-[0_2px_4px_0_rgba(0,0,0,0.03),0_0_0_1px_rgba(0,0,0,0.08)] transition-[box-shadow,background-color,transform] [transition-duration:180ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8F8E8E] active:scale-[0.99] active:[transition-duration:100ms]"
             : "fixed bottom-5 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#14161a] shadow-lg shadow-black/25 transition-transform duration-150 ease-out active:scale-95"
         }
-        whileHover={onNewLanding ? undefined : { scale: 1.04 }}
+        whileHover={onHomepage ? undefined : { scale: 1.04 }}
       >
-        {onNewLanding ? (
+        {onHomepage ? (
           <>
             <span
               aria-hidden="true"
@@ -319,8 +319,8 @@ export function TaelAgent({
             className="relative flex items-center justify-center"
           >
             {open ? (
-              <ChevronDownIcon className={onNewLanding ? "h-5 w-5" : "h-6 w-6"} />
-            ) : onNewLanding ? (
+              <ChevronDownIcon className={onHomepage ? "h-5 w-5" : "h-6 w-6"} />
+            ) : onHomepage ? (
               <AgentCharacter
                 color="#F27923"
                 className="h-10 w-10 translate-y-2 overflow-visible"

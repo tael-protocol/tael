@@ -9,8 +9,6 @@ import { AgentCharacter, AGENT_CHARACTER_COLORS } from "./agent-character";
 
 type Status = "idle" | "loading" | "success" | "error";
 
-const PREVIEW_EMAIL = "mayank@gmail.com";
-
 // The button is yellow #FFF78B (hover #FFFAB0). The logo glint and the chat
 // character keep the orange #F27923.
 
@@ -80,14 +78,6 @@ export function Signup() {
     }
     setStatus("loading");
     setMessage("");
-    // TEMPORARY, for previewing the flow: this one address skips the server, shows the
-    // loader for a moment, then succeeds. Development only; remove before launch.
-    if (process.env.NODE_ENV !== "production" && email.trim().toLowerCase() === PREVIEW_EMAIL) {
-      await new Promise((resolve) => setTimeout(resolve, 1400));
-      setStatus("success");
-      setEmail("");
-      return;
-    }
     try {
       const res = await fetch("/api/waitlist", {
         method: "POST",
