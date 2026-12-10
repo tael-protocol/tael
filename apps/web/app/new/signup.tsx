@@ -11,8 +11,8 @@ type Status = "idle" | "loading" | "success" | "error";
 
 const PREVIEW_EMAIL = "mayank@gmail.com";
 
-// Button colour on trial: yellow #FFF78B (hover #FFFAB0, lighter, as the reference lightens on hover).
-// The orange it replaced, to go back to: #F27923 (hover #F58D43).
+// The button is yellow #FFF78B (hover #FFFAB0). The logo glint and the chat
+// character keep the orange #F27923.
 
 /** The hero's one-line pitch and early-access form. Posts to the existing waitlist endpoint. */
 export function Signup() {
