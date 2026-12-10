@@ -11,6 +11,9 @@ import { Resend } from "resend";
 // NOTE: sending to arbitrary recipients (the welcome email, or a notify inbox
 // other than your Resend account email) requires a VERIFIED domain in Resend.
 
+// Community invite included in the welcome email.
+const DISCORD_INVITE = "https://discord.gg/UFPjkF99p";
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
@@ -65,6 +68,8 @@ export async function POST(request: Request) {
       "Tael builds conversational agents for human and AI. We'll email you as soon",
       "as your access is ready.",
       "",
+      `In the meantime, you can join us on Discord: ${DISCORD_INVITE}`,
+      "",
       "The Tael team",
     ].join("\n"),
     html: `
@@ -72,6 +77,7 @@ export async function POST(request: Request) {
         <p style="margin:0 0 16px">Hi,</p>
         <p style="margin:0 0 16px">Thanks for applying for early access to Tael. You're on the list.</p>
         <p style="margin:0 0 16px">Tael builds conversational agents for human and AI. We'll email you as soon as your access is ready.</p>
+        <p style="margin:0 0 16px">In the meantime, you can <a href="${DISCORD_INVITE}" style="color:#156DFC">join us on Discord</a>.</p>
         <p style="margin:24px 0 0">The Tael team</p>
       </div>
     `,
