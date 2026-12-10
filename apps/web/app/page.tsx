@@ -16,8 +16,14 @@ const DESCRIPTION = "Tael builds conversational agents for human and AI. Apply f
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
-  twitter: { title: TITLE, description: DESCRIPTION },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Tael",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 // This page has one look. It doesn't follow the visitor's light or dark system
