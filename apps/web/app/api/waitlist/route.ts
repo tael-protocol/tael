@@ -56,22 +56,22 @@ export async function POST(request: Request) {
   const welcomeResult = await resend.emails.send({
     from,
     to: address,
-    subject: "You're on the Tael waitlist",
+    subject: "Thanks for applying to Tael",
     text: [
       "Hi,",
       "",
-      "Thanks for your interest in Tael. You're on the waitlist.",
+      "Thanks for applying for early access to Tael. You're on the list.",
       "",
-      "Tael is the payment layer for autonomous AI agents. We'll email you as soon",
-      "as early access is available.",
+      "Tael builds conversational agents for human and AI. We'll email you as soon",
+      "as your access is ready.",
       "",
       "The Tael team",
     ].join("\n"),
     html: `
       <div style="font-family:Inter,Arial,sans-serif;color:#27272A;line-height:1.6;font-size:15px">
         <p style="margin:0 0 16px">Hi,</p>
-        <p style="margin:0 0 16px">Thanks for your interest in Tael. You're on the waitlist.</p>
-        <p style="margin:0 0 16px">Tael is the payment layer for autonomous AI agents. We'll email you as soon as early access is available.</p>
+        <p style="margin:0 0 16px">Thanks for applying for early access to Tael. You're on the list.</p>
+        <p style="margin:0 0 16px">Tael builds conversational agents for human and AI. We'll email you as soon as your access is ready.</p>
         <p style="margin:24px 0 0">The Tael team</p>
       </div>
     `,
