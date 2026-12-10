@@ -24,7 +24,7 @@ export default function OpengraphImage() {
         fontFamily: "sans-serif",
       }}
     >
-      {/* Mark and a request, as on the page's canvas */}
+      {/* Mark, and one exchange that shows what Tael does: explain the error, prepare the fix */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <svg width="150" height="143" viewBox="0 0 208 198">
           <path d={TAEL_MARK} fill={INK} />
@@ -40,10 +40,20 @@ export default function OpengraphImage() {
             }}
           >
             <span style={{ color: INK, marginRight: 10 }}>@Tael</span>
-            <span>Reply to the refund request.</span>
+            <span>I can&apos;t receive USDC.</span>
           </div>
-          <div style={{ display: "flex", marginTop: 12, fontSize: 28, color: "#6D6A65" }}>
-            I&apos;ll draft the reply.
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              marginTop: 12,
+              fontSize: 28,
+              lineHeight: 1.35,
+              color: "#6D6A65",
+            }}
+          >
+            <span>Your wallet needs a USDC trustline.</span>
+            <span>I&apos;ve prepared it for you to sign.</span>
           </div>
         </div>
       </div>
