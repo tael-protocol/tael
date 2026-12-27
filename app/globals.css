@@ -1515,6 +1515,59 @@ th.is-colsel .records-header-icon {
 }
 
 /* ══════════════════════════════════════════════════════════
+ * COMPONENT-SPECIFIC — ActionsPanel
+ * The confirmation policy, as a pill. This is the most consequential field on
+ * an action, so it is encoded in colour as well as in words — a page of rows
+ * should make "this one can fire unattended" visible without reading.
+ *
+ * Built on the same --tag-base → color-mix derivation as .records-tag and
+ * .filter-status-*, so it adapts to both themes without a .dark override. The
+ * ContentLibrary pills below take the other approach (explicit light rules
+ * plus a .dark block) because their pastels cannot carry light text.
+ *
+ * Copy this block only alongside ActionsPanel; it is not part of the
+ * generic foundation above.
+ * ══════════════════════════════════════════════════════════ */
+.action-confirm-never {
+  /* Green reads as "nothing to worry about" — correct here: confirm: never is
+     reserved for read-only lookups. */
+  --tag-base: oklch(0.652 0.131 162.865);
+}
+.action-confirm-threshold {
+  --tag-base: oklch(0.757 0.153 66.401);
+}
+.action-confirm-always {
+  --tag-base: oklch(0.671 0.118 219.351);
+}
+.action-audience-anonymous {
+  --tag-base: oklch(0.6 0.02 260);
+}
+
+.action-pill {
+  display: inline-flex;
+  height: 22px;
+  flex-shrink: 0;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--tag-base) 34%, var(--surface));
+  border-radius: 999px;
+  padding: 0 9px;
+  color: color-mix(in srgb, var(--tag-base) 92%, var(--ink));
+  background: color-mix(in srgb, var(--tag-base) 20%, var(--surface));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* A disabled action stays listed — removing it would hide the thing you are
+   looking for when you come back to turn it on again — but it must not read
+   as live. */
+.action-row-off .action-pill,
+.action-row-off .action-row-text {
+  opacity: 0.45;
+}
+
+/* ══════════════════════════════════════════════════════════
  * COMPONENT-SPECIFIC — InsightCards
  * Liveline chart tooltip + cursor.
  * Copy this block only alongside InsightCards; it is not part of the
