@@ -1480,6 +1480,41 @@ th.is-colsel .records-header-icon {
 }
 
 /* ══════════════════════════════════════════════════════════
+ * COMPONENT-SPECIFIC — SuggestionsFeed
+ * The occurrence count is the whole point of a row, so it is set as a
+ * fixed-width monospace figure: the column lines up down the list and the
+ * ranking is readable at a glance without reading any of the text.
+ *
+ * Derived from --tag-base like .records-tag, so both themes come free.
+ * Copy this block only alongside SuggestionsFeed.
+ * ══════════════════════════════════════════════════════════ */
+.gap-weight {
+  --tag-base: oklch(0.671 0.118 219.351);
+  display: inline-flex;
+  min-width: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 3px 6px;
+  color: color-mix(in srgb, var(--tag-base) 92%, var(--ink));
+  background: color-mix(in srgb, var(--tag-base) 20%, var(--surface));
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.gap-kind {
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: var(--hover-2);
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ══════════════════════════════════════════════════════════
  * COMPONENT-SPECIFIC — InsightCards
  * Liveline chart tooltip + cursor.
  * Copy this block only alongside InsightCards; it is not part of the
