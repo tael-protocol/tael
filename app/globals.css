@@ -1395,6 +1395,45 @@ th.is-colsel .records-header-icon {
 }
 
 /* ══════════════════════════════════════════════════════════
+ * COMPONENT-SPECIFIC — Inbox
+ * Status badges on a fixed-width column, so the eye can scan the left edge
+ * and see what is still polling without reading any titles.
+ *
+ * `waiting` is warm on purpose — an agent is on the line right now. `quiet`
+ * is grey: nobody is waiting, it just needs answering eventually. The colour
+ * encodes urgency, not category.
+ *
+ * Derived from --tag-base like .records-tag, so both themes come free.
+ * Copy this block only alongside Inbox.
+ * ══════════════════════════════════════════════════════════ */
+.inbox-badge {
+  display: inline-flex;
+  width: 80px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--tag-base) 34%, var(--surface));
+  border-radius: 999px;
+  padding: 2px 6px;
+  color: color-mix(in srgb, var(--tag-base) 92%, var(--ink));
+  background: color-mix(in srgb, var(--tag-base) 20%, var(--surface));
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.inbox-badge.waiting {
+  --tag-base: oklch(0.757 0.153 66.401);
+}
+.inbox-badge.quiet {
+  --tag-base: oklch(0.6 0.02 260);
+}
+.inbox-badge.done {
+  --tag-base: oklch(0.652 0.131 162.865);
+}
+
+/* ══════════════════════════════════════════════════════════
  * COMPONENT-SPECIFIC — InsightCards
  * Liveline chart tooltip + cursor.
  * Copy this block only alongside InsightCards; it is not part of the
