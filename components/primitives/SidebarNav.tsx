@@ -8,6 +8,7 @@ import {
   EditPencil,
   Flask,
   Home,
+  MailIn,
   LogOut,
   NavArrowDown,
   NavArrowRight,
@@ -48,6 +49,7 @@ const TRAIN_ITEMS: RailChild[] = [
 const DEPLOY_ITEMS: RailChild[] = [
   { key: "deploy-humans", label: "Humans" },
   { key: "deploy-agents", label: "Agents" },
+  { key: "deploy-actions", label: "Actions" },
 ];
 
 function isChildNav(items: readonly RailChild[], nav: string) {
@@ -82,6 +84,8 @@ type SidebarNavProps = {
   onNavigate?: (key: string) => void;
   /** footer call-to-action — defaults to the demo "Upgrade" button */
   footerLabel?: string;
+  /** Wired by DashboardShell; the menu row is inert without it. */
+  onSignOut?: () => void;
   footerIcon?: ReactNode;
   onFooterClick?: () => void;
   recents?: SidebarRecent[];
@@ -243,9 +247,11 @@ function RailAccordion({
 }
 
 function WorkspaceMenu({
+  onSignOut,
   position,
   onClose,
 }: {
+  onSignOut?: () => void;
   position: { top: number; left: number };
   onClose: () => void;
 }) {
@@ -294,7 +300,10 @@ function WorkspaceMenu({
         <button
           data-menu-row
           type="button"
-          onClick={onClose}
+          onClick={() => {
+            onClose();
+            onSignOut?.();
+          }}
           className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-[8px] px-2 text-left"
         >
           <span className="flex size-5 shrink-0 items-center justify-center text-ink-2"><LogOut width={16} height={16} strokeWidth={1.7} /></span>
@@ -315,6 +324,7 @@ export default function SidebarNav({
   activeNav,
   onNavigate,
   footerLabel = "Upgrade",
+  onSignOut,
   footerIcon,
   onFooterClick,
   recents = DEFAULT_RECENTS,
@@ -409,7 +419,7 @@ export default function SidebarNav({
             </span>
           </button>
 
-          {workspaceOpen && <WorkspaceMenu position={workspacePosition} onClose={() => setWorkspaceOpen(false)} />}
+          {workspaceOpen && <WorkspaceMenu position={workspacePosition} onClose={() => setWorkspaceOpen(false)} onSignOut={onSignOut} />}
 
           <button
             type="button"
@@ -462,6 +472,12 @@ export default function SidebarNav({
               setTrainExpanded(true);
               selectNav(key);
             }}
+          />
+          <RailButton
+            icon={<MailIn width={18} height={18} strokeWidth={1.7} />}
+            label="Inbox"
+            active={currentNav === "inbox"}
+            onClick={() => selectNav("inbox")}
           />
           <RailButton
             icon={<Flask width={18} height={18} strokeWidth={1.7} />}

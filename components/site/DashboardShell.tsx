@@ -2,6 +2,7 @@
 
 import { Suspense, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { signOut } from "@/lib/auth/client";
 import SidebarNav from "@/components/primitives/SidebarNav";
 import { AgentChatProvider } from "@/components/site/AgentHarness";
 
@@ -16,11 +17,13 @@ function navFromPath(pathname: string): string {
       return `${section}-${pathname.slice(prefix.length)}`;
     }
   }
+  if (pathname.startsWith("/inbox")) return "inbox";
   return "chats";
 }
 
 function hrefForNav(key: string): string | null {
   if (key === "test") return "/test";
+  if (key === "inbox") return "/inbox";
   for (const section of NESTED_SECTIONS) {
     const prefix = `${section}-`;
     if (key.startsWith(prefix)) return `/${section}/${key.slice(prefix.length)}`;
@@ -53,6 +56,15 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             }}
             footerLabel="Gallery"
             onFooterClick={() => router.push("/gallery")}
+            onSignOut={async () => {
+              await signOut();
+              // replace, not push — the dashboard must not be reachable with
+              // the back button once the session is gone.
+              router.replace("/sign-in");
+              // refresh() so the server layout re-evaluates the absent session
+              // instead of serving a cached authenticated render.
+              router.refresh();
+            }}
           />
           {children}
         </main>
