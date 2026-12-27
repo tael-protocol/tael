@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HelpCircle, NavArrowDown, NavArrowRight, Plus, Xmark } from "iconoir-react";
 import { Button } from "@/components/atoms/Button";
+import { fieldClass } from "@/components/atoms/Field";
 
 type AddWebpagesModalProps = {
   onClose: () => void;
@@ -26,8 +27,6 @@ function FieldHint({ title, hint, htmlFor }: { title: string; hint: string; html
   );
 }
 
-const fieldClass =
-  "w-full rounded-[8px] bg-page px-3 text-[13px] text-ink shadow-hairline outline-none placeholder:text-ink-3 focus:shadow-btn";
 
 export default function AddWebpagesModal({ onClose, onSync }: AddWebpagesModalProps) {
   const titleId = useId();

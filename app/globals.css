@@ -1349,6 +1349,52 @@ th.is-colsel .records-header-icon {
 }
 
 /* ══════════════════════════════════════════════════════════
+ * COMPONENT-SPECIFIC — ContentLibrary
+ * "Enabled" / "Syncing" source pills. Light mode keeps the soft tinted
+ * pastels; dark mode swaps to a deeper same-hue fill with white text, since
+ * the pastel fill cannot carry light text.
+ * Copy this block only alongside ContentLibrary; it is not part of the
+ * generic foundation above.
+ * ══════════════════════════════════════════════════════════ */
+.content-status-enabled {
+  color: #16301f;
+  background: #d0f0ca;
+  border-color: #b8ddb0;
+}
+
+.content-status-syncing {
+  color: #332c10;
+  background: #f6eeb5;
+  border-color: #ebe1b8;
+}
+
+/* A crawl that half-finished produces confidently wrong answers, so failure
+ * has to read as a distinct state rather than a quieter "not enabled". */
+.content-status-failed {
+  color: #3d1512;
+  background: #f7d4d0;
+  border-color: #e8bdb8;
+}
+
+.dark .content-status-enabled {
+  color: #ffffff;
+  background: #2c7350;
+  border-color: transparent;
+}
+
+.dark .content-status-syncing {
+  color: #ffffff;
+  background: #7a6420;
+  border-color: transparent;
+}
+
+.dark .content-status-failed {
+  color: #ffffff;
+  background: #8a3a33;
+  border-color: transparent;
+}
+
+/* ══════════════════════════════════════════════════════════
  * COMPONENT-SPECIFIC — InsightCards
  * Liveline chart tooltip + cursor.
  * Copy this block only alongside InsightCards; it is not part of the
