@@ -1,0 +1,11 @@
+
+  Acme Pay sandbox — agent-discovery experiment
+  ---------------------------------------------
+  arm     B   (llms.txt support: none, error header: true)
+  run     9f2fb143
+  url     http://localhost:4000
+  log     results/run-log.jsonl
+
+  Paste the task in tasks/task.md into a FRESH agent session, then Ctrl-C and
+  run:  node report.mjs
+
