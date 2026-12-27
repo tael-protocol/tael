@@ -1,6 +1,6 @@
-# tael-agents
+# @tael/agents
 
-Next.js 15 + React 19 + Tailwind v4 dashboard. Dev server: `npm run dev` (port 3000).
+Next.js 15 + React 19 + Tailwind v4 dashboard. Dev server: `pnpm --filter @tael/agents dev` (port 3004).
 
 ## Design work
 
@@ -41,5 +41,5 @@ do not add component styles to the foundation section.
 
 ## Verifying
 
-`npm run dev` is the app. Check a change in **both** themes before calling it
+`pnpm --filter @tael/agents dev` is the app. Check a change in **both** themes before calling it
 done — toggling the theme is the only way to catch the class of bug above.

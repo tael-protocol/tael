@@ -10,7 +10,7 @@
  *   npx tsx --env-file-if-exists=.env.local lib/analyze/scratch/traffic.ts
  */
 
-const BASE = process.env.TRAFFIC_BASE ?? "http://localhost:3000/v1/dev";
+const BASE = process.env.TRAFFIC_BASE ?? "http://localhost:3004/v1/dev";
 
 /** Three genuine gaps, each asked the way different agents would phrase it. */
 const GAPS = [

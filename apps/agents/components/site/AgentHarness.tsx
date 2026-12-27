@@ -68,7 +68,7 @@ function StreamLine({
   }, [n, streaming]);
   useEffect(() => {
     if (!streaming) onDone?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // deps are intentionally incomplete
   }, [streaming]);
   return (
     <p className={`max-w-[620px] text-[13.5px] leading-[1.65] ${tone === "ink" ? "text-ink" : "text-ink-2"}`}>

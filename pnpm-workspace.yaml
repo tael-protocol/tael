@@ -9,7 +9,9 @@ allowBuilds:
   "@reown/appkit": false
   blake-hash: false
   bufferutil: false
+  core-js: false
   esbuild: true
+  onnxruntime-node: false
   protobufjs: false
   secp256k1: false
   sharp: true
@@ -30,6 +32,8 @@ ignoredBuiltDependencies:
   - "@reown/appkit"
   - blake-hash
   - bufferutil
+  - core-js
+  - onnxruntime-node
   - protobufjs
   - secp256k1
   - tiny-secp256k1

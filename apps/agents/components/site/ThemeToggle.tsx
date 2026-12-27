@@ -27,7 +27,9 @@ export function ThemeToggle() {
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
     try {
       localStorage.setItem("bui-theme", next ? "dark" : "light");
-    } catch {}
+    } catch {
+      // storage unavailable — the theme just will not persist
+    }
   }
 
   return (

@@ -271,7 +271,7 @@ export default function PromptBar({
       shaderRef.current?.destroy();
       shaderRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // deps are intentionally incomplete
   }, []);
 
   const celebrate = () => {

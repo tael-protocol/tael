@@ -18,17 +18,17 @@ If Tael can't back up an answer, your team gets a ticket instead.
 ## Quickstart
 
 ```bash
-git clone https://github.com/tael-protocol/tael-agents.git
-cd tael-agents
-npm install
-cp .env.example .env    # your Postgres URL and API keys
-npm run dev
+git clone https://github.com/tael-protocol/tael.git
+cd tael
+pnpm install
+cp apps/agents/.env.example apps/agents/.env.local    # your Postgres URL and API keys
+pnpm --filter @tael/agents dev
 ```
 
 Run background jobs in a second terminal:
 
 ```bash
-npm run worker
+pnpm --filter @tael/agents worker
 ```
 
 Open the dashboard, add your site, and Tael starts learning.
@@ -92,8 +92,9 @@ Found something broken? [Open an issue](../../issues/new).
 ## Test it
 
 ```bash
-npm test        # tests
-npm run eval    # answer quality
+pnpm --filter @tael/agents test                # tests that need no database
+pnpm --filter @tael/agents test:integration    # tests that need Postgres
+pnpm --filter @tael/agents eval                # answer quality
 ```
 
 ## Project layout
@@ -107,7 +108,7 @@ db/            Schema and row-level security
 
 ## Contributing
 
-Fork it, change it, make it better. For anything big, open an issue first so we can talk it through. Run `npm test` before you send a PR.
+Fork it, change it, make it better. For anything big, open an issue first so we can talk it through. Run `pnpm --filter @tael/agents test` before you send a PR.
 
 ## Support
 

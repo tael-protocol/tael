@@ -598,7 +598,8 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
   };
   const toggleRow = (id: string) => setSelected((current) => {
     const next = new Set(current);
-    next.has(id) ? next.delete(id) : next.add(id);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
     return next;
   });
   const toggleAll = () => setSelected((current) => {
@@ -902,7 +903,8 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               aria-pressed={pinnedColumns.has(prop.col)}
               onClick={() => setPinnedColumns((current) => {
                 const next = new Set(current);
-                next.has(prop.col) ? next.delete(prop.col) : next.add(prop.col);
+                if (next.has(prop.col)) next.delete(prop.col);
+                else next.add(prop.col);
                 return next;
               })}
               className="relative z-10 -mx-1.5 flex h-8 items-center gap-2.5 rounded-[8px] px-1.5 text-left text-[13px] leading-none text-ink transition-transform duration-150 active:scale-[0.96]"

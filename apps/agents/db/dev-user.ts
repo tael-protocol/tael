@@ -66,7 +66,7 @@ async function main() {
       body: { email, password, name: "Dev" },
     });
 
-    console.log(`\n  sign in at http://localhost:3000/sign-in`);
+    console.log(`\n  sign in at http://localhost:3004/sign-in`);
     console.log(`  email:    ${email}`);
     console.log(`  password: see DEV_PASSWORD in .env.local\n`);
   } finally {

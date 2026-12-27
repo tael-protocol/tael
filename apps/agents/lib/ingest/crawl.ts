@@ -141,7 +141,7 @@ export async function crawl(
    * wrong thing. Starting from where the caller pointed respects the intent.
    */
   const useSitemap = inScope.length > 0;
-  let frontier = useSitemap ? inScope : [root.toString()];
+  const frontier = useSitemap ? inScope : [root.toString()];
   const discovered = useSitemap;
 
   const visited = new Set<string>();
