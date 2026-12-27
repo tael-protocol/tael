@@ -4,7 +4,7 @@
 
 <p align="center">
 Train it once on your docs. People get a chat widget. Agents get an API.<br/>
-If Tael can't back up an answer, your team gets a ticket instead.
+If Tael can't back up an answer, it says so.
 </p>
 
 <p align="center">
@@ -17,21 +17,56 @@ If Tael can't back up an answer, your team gets a ticket instead.
 
 ## Quickstart
 
+You need Node.js 22+, pnpm 11+, and PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension.
+
+### 1. Install
+
 ```bash
 git clone https://github.com/tael-protocol/tael.git
 cd tael
 pnpm install
-cp apps/agents/.env.example apps/agents/.env.local    # your Postgres URL and API keys
+cp apps/agents/.env.example apps/agents/.env.local
+createdb tael_dev
+```
+
+### 2. Configure
+
+Set these in `apps/agents/.env.local`:
+
+| Variable             | What to set                                                                   |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `DATABASE_ADMIN_URL` | Your PostgreSQL owner connection. Replace `YOUR_USER` in the example          |
+| `DATABASE_URL`       | Leave the example value for local use. The next step creates this role        |
+| `ANTHROPIC_API_KEY`  | Your Anthropic key, used to write answers                                     |
+| `BETTER_AUTH_SECRET` | A random string of 32+ characters, for example from `openssl rand -base64 32` |
+| `ALLOW_SIGNUP`       | `1` while you create your first account in the next step, then back to `0`    |
+
+Embeddings run on your machine by default, with no key needed. The model downloads on first use. To use Voyage AI instead, set `EMBED_PROVIDER=voyage` and `VOYAGE_API_KEY`.
+
+### 3. Set up the database and your account
+
+```bash
+pnpm --filter @tael/agents db:auth-migrate
+pnpm --filter @tael/agents db:migrate
+pnpm --filter @tael/agents db:seed
+pnpm --filter @tael/agents db:dev-user
+```
+
+The last command creates a local sign-in, `dev@tael.test`, and saves its password as `DEV_PASSWORD` in `.env.local`.
+
+### 4. Run it
+
+```bash
 pnpm --filter @tael/agents dev
 ```
 
-Run background jobs in a second terminal:
+In a second terminal, start the worker. It does the crawling, so nothing is trained without it:
 
 ```bash
 pnpm --filter @tael/agents worker
 ```
 
-Open the dashboard, add your site, and Tael starts learning.
+Sign in at **http://localhost:3005**, then add your website under **Train → Content**.
 
 ## What it's for
 
@@ -40,9 +75,9 @@ Your users don't only come to you anymore. They ask ChatGPT, Claude and other ag
 Tael fixes that:
 
 - **One brain, two doors.** Train once. People ask in the widget, agents ask over HTTP. Same answers.
-- **Checked, not just generated.** Every answer is validated against your sources before it goes out.
-- **Tickets instead of guesses.** No solid answer? Your team gets a ticket. Answer it once, and Tael knows it for everyone.
-- **Actions, not just words.** Tael can prepare the real actions your product supports.
+- **Checked, not just generated.** Every answer has to cite passages from your content, or it is returned as `unknown`.
+- **Tickets instead of guesses.** No solid answer? An agent can open a ticket and check back for your team's reply.
+- **Actions, not just words.** In the widget, Tael can run the API actions you set up, and asks the user first when one needs approval.
 - **Easy for agents to find.** An `X-AI-Support` header on your errors points agents straight to Tael. `ai-support.json` and `openapi.json` do the rest.
 - **See where agents get stuck.** Failed questions are grouped. You see "213 agents failed here", not 213 tickets.
 
@@ -51,10 +86,10 @@ Tael fixes that:
 ### On your site
 
 ```html
-<script src="https://YOUR_TAEL_DOMAIN/widget/tael.js" async></script>
+<script src="https://YOUR_TAEL_DOMAIN/widget/tael.js" data-tael-key="YOUR_PUBLIC_KEY" async></script>
 ```
 
-Your exact snippet is in the dashboard under **Deploy → Humans**.
+A key belongs to one product and only works on the domains you allow. The dashboard can't create keys yet.
 
 ### From an agent
 
@@ -84,10 +119,10 @@ On Stellar, a lot of what goes wrong is specific to the network. Today's assista
 It's early, and it's moving fast. Not there yet:
 
 - The Stellar features above are being built now.
-- Email, Discord and Telegram channels are coming. Today it's the widget and the API.
+- This app has the widget and the API. For Discord and Telegram, use the Studio in the [live app](https://app.taelprotocol.xyz).
 - Self-hosting works, but expect rough edges while we harden it.
 
-Found something broken? [Open an issue](../../issues/new).
+Found something broken? [Open an issue](https://github.com/tael-protocol/tael/issues/new).
 
 ## Test it
 

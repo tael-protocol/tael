@@ -1,6 +1,6 @@
 # @tael/agents
 
-Next.js 15 + React 19 + Tailwind v4 dashboard. Dev server: `pnpm --filter @tael/agents dev` (port 3004).
+Next.js 15 + React 19 + Tailwind v4 dashboard. Dev server: `pnpm --filter @tael/agents dev` (port 3005).
 
 ## Design work
 

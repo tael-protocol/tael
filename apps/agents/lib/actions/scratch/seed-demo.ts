@@ -21,7 +21,7 @@ import { newEndUserSecret, signEndUserToken } from "../identity";
 const SLUG = process.env.DEV_WORKSPACE_SLUG ?? "dev";
 const KEY = process.env.DEMO_PUBLIC_KEY ?? "";
 const API_PORT = 4780;
-const APP = "http://localhost:3004";
+const APP = "http://localhost:3005";
 
 async function main() {
   const sql = postgres(

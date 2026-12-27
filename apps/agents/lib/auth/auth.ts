@@ -58,7 +58,7 @@ export const auth = betterAuth({
   },
 
   secret: requireSecret(),
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3004",
+  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3005",
 });
 
 /**
