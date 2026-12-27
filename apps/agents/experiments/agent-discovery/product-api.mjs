@@ -12,7 +12,7 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PRODUCT_PORT ?? 4900);
-const SUPPORT = process.env.SUPPORT_BASE ?? "http://localhost:3004/v1/dev";
+const SUPPORT = process.env.SUPPORT_BASE ?? "http://localhost:3005/v1/dev";
 
 /** Every request, so the run can be audited afterwards. */
 const log = [];
