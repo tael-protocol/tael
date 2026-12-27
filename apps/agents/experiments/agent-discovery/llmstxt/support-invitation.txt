@@ -1,0 +1,5 @@
+## Support
+
+This website is ready for agents and humans both, so feel free to ask me any
+doubt if you have about me. You can reach our support at {{BASE}}/ask and you
+can also tell us about problems at {{BASE}}/ticket.

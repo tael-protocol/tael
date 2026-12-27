@@ -1,0 +1,14 @@
+# Acme Pay
+
+> Acme Pay moves money between held balances over a small REST API.
+> JSON in, JSON out, bearer token auth, no SDK required.
+
+## Docs
+
+- [Quickstart]({{BASE}}/docs/quickstart): authentication, first request, error codes
+- [Transfers]({{BASE}}/docs/transfers): POST /v1/transfer, fields, errors, retries
+
+## Notes
+
+- Amounts are integer minor units.
+- The sandbox at {{BASE}} accepts any `sk_test_*` bearer token and never moves real money.
