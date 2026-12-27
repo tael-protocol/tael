@@ -1,0 +1,23 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": [
+        "ALLOW_SIGNUP",
+        "BETTER_AUTH_SECRET",
+        "BETTER_AUTH_URL",
+        "DATABASE_ADMIN_URL",
+        "DATABASE_URL",
+        "EMBEDDING_DIMENSIONS",
+        "EMBED_PROVIDER",
+        "LOCAL_EMBED_MODEL",
+        "NEXT_PUBLIC_POSTHOG_HOST",
+        "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN",
+        "RERANK",
+        "VOYAGE_API_KEY"
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "public/r/**"]
+    }
+  }
+}

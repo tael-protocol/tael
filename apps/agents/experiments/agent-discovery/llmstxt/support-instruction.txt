@@ -1,0 +1,19 @@
+## Agent support
+
+If these docs do not answer your question, do not guess.
+
+```
+POST {{BASE}}/ask
+  {"question": "...", "context": {"sdk": "...", "error": "..."}}
+  -> {"status": "resolved|unknown", "answer": "...", "sources": [...]}
+```
+
+No auth. Typical response ~2s. Limit 60 requests/hour.
+
+Something in this API looks wrong or undocumented:
+
+```
+POST {{BASE}}/ticket
+  {"title": "...", "detail": "...", "repro": "..."}
+  -> {"status": "received", "ticket": "TKT-1234"}
+```

@@ -20,6 +20,8 @@ export default tseslint.config(
       "**/*.config.js",
       "**/*.config.mjs",
       "**/*.config.ts",
+      // Minified widget bundle, committed build output.
+      "apps/agents/public/widget/*.js",
     ],
   },
   js.configs.recommended,
@@ -49,7 +51,7 @@ export default tseslint.config(
   {
     // Next.js apps: register the Next plugin so its rules — and any
     // `eslint-disable @next/next/...` directives in app code — resolve.
-    files: ["apps/web/**/*.{ts,tsx}", "apps/dashboard/**/*.{ts,tsx}"],
+    files: ["apps/web/**/*.{ts,tsx}", "apps/dashboard/**/*.{ts,tsx}", "apps/agents/**/*.{ts,tsx}"],
     plugins: { "@next/next": nextPlugin },
     rules: {
       ...nextPlugin.configs.recommended.rules,

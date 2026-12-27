@@ -48,3 +48,49 @@ jobs:
 
       - name: Build
         run: pnpm build
+        env:
+          # @tael/agents refuses to build without one. Throwaway, CI only.
+          BETTER_AUTH_SECRET: ci-only-not-a-real-secret-0000000000
+
+  agents-integration:
+    name: Agents · Integration tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tael_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/tael_dev
+      DATABASE_URL: postgres://tael_app:tael_dev_password@localhost:5432/tael_dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".node-version"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate the database
+        run: |
+          pnpm --filter @tael/agents db:auth-migrate
+          pnpm --filter @tael/agents db:migrate
+
+      - name: Integration tests
+        run: pnpm --filter @tael/agents test:integration

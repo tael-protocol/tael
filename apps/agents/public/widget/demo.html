@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Widget demo — hostile host CSS</title>
+<style>
+  /* Deliberately aggressive: if any of this reaches the widget, the shadow
+     root is not doing its job. */
+  * { font-family: "Comic Sans MS", cursive !important; }
+  button { background: lime !important; border: 4px dashed red !important; padding: 40px !important; }
+  div, input, textarea { color: magenta !important; background: yellow !important; }
+  body { background: #0b1020; color: #fff; padding: 40px; }
+</style></head>
+<body>
+  <h1>Host page with hostile CSS</h1>
+  <p>Every button here should be lime with a red dashed border — except the widget.</p>
+  <button>I am a host button</button>
+  <script src="/widget/tael.js"
+          data-tael-key="tael_pk_VeiV-R-zbxEXyAwWToGJ3po3Ik9H2JN0IwHvt55eCfU"
+          data-tael-title="Chat"
+          data-tael-endpoint="http://localhost:3004/api/widget/ask"
+          data-tael-greeting="Ask Tael a question your customers might ask, to preview its response."
+          data-tael-starters="What are prompts/list and prompts/get used for?|How do I build an MCP client?|What are the core features of an MCP server?"></script>
+</body></html>

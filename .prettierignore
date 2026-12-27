@@ -9,5 +9,9 @@ pnpm-lock.yaml
 # Drizzle-generated migrations + metadata (owned by drizzle-kit)
 packages/database/drizzle
 
+# Imported with its own formatting; scripts/build-registry.mjs also slices
+# globals.css by line number, so reformatting would corrupt its output
+apps/agents
+
 # Generated capability registry
 **/*.generated.ts

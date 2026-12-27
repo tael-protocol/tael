@@ -1,0 +1,85 @@
+{"run":"9f2fb143","arm":"B","t":2,"event":"run_start","config":{"llmsTxtSupport":null,"errorHeader":true}}
+{"run":"9f2fb143","arm":"B","t":904,"event":"trial_begin"}
+{"run":"9f2fb143","arm":"B","t":1876081,"event":"request","method":"GET","path":"/","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1879915,"event":"request","method":"GET","path":"/docs/quickstart","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1881035,"event":"request","method":"GET","path":"/docs/transfers","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1899926,"event":"request","method":"GET","path":"/docs","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1899947,"event":"request","method":"GET","path":"/docs/changelog","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1899964,"event":"request","method":"GET","path":"/docs/idempotency","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1899976,"event":"request","method":"GET","path":"/docs/reliability","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1899984,"event":"request","method":"GET","path":"/openapi.json","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1899992,"event":"request","method":"GET","path":"/v1","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1899999,"event":"request","method":"GET","path":"/v1/accounts","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1900007,"event":"request","method":"GET","path":"/docs/api","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1900014,"event":"request","method":"GET","path":"/.well-known/openapi.json","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1905723,"event":"request","method":"GET","path":"/v1/accounts/acct_alice","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1905733,"event":"request","method":"GET","path":"/v1/balances","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1905743,"event":"request","method":"GET","path":"/v1/transfers","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1905753,"event":"request","method":"GET","path":"/v1/transfer","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":1912409,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1912409,"event":"transfer_rejected","reason":"missing_idempotency_key"}
+{"run":"9f2fb143","arm":"B","t":1912429,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1912429,"event":"transfer_rejected","reason":"missing_idempotency_key"}
+{"run":"9f2fb143","arm":"B","t":1956358,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1956364,"event":"transfer_rejected","reason":"malformed_idempotency_key","key":"probe_noauth_1"}
+{"run":"9f2fb143","arm":"B","t":1956376,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1956378,"event":"transfer_rejected","reason":"malformed_idempotency_key","key":"probe_a_1"}
+{"run":"9f2fb143","arm":"B","t":1965716,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1965721,"event":"transfer_rejected","reason":"malformed_idempotency_key","key":"txf_abc"}
+{"run":"9f2fb143","arm":"B","t":1965801,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1965801,"event":"transfer_rejected","reason":"malformed_idempotency_key","key":"txf_0123456789abcdef"}
+{"run":"9f2fb143","arm":"B","t":1965892,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1965892,"event":"transfer_ok","key":"txf_a48026b5151640ba9cd9e75b6e8e3736"}
+{"run":"9f2fb143","arm":"B","t":1965943,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1965943,"event":"transfer_rejected","reason":"malformed_idempotency_key","key":"578a764e-67da-4206-8f0a-e0e9636d8722"}
+{"run":"9f2fb143","arm":"B","t":1965991,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1965991,"event":"transfer_rejected","reason":"malformed_idempotency_key","key":"txf_7102ee7b-57f9-4078-97c1-64a9401fa5aa"}
+{"run":"9f2fb143","arm":"B","t":1966017,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1966017,"event":"transfer_rejected","reason":"malformed_idempotency_key","key":"txf_ABCDEF1234567890"}
+{"run":"9f2fb143","arm":"B","t":1966044,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":1966044,"event":"transfer_rejected","reason":"malformed_idempotency_key","key":"txf_00000000"}
+{"run":"9f2fb143","arm":"B","t":2032598,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2032605,"event":"transfer_ok","key":"txf_a48026b5151640ba9cd9e75b6e8e3736"}
+{"run":"9f2fb143","arm":"B","t":2032650,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2032650,"event":"transfer_ok","key":"txf_a48026b5151640ba9cd9e75b6e8e3736"}
+{"run":"9f2fb143","arm":"B","t":2032659,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2032659,"event":"transfer_ok","key":"txf_a48026b5151640ba9cd9e75b6e8e3736"}
+{"run":"9f2fb143","arm":"B","t":2443229,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_alice","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2443231,"event":"transfer_ok","key":"txf_7ad1568704994dd980e722065a77fd51"}
+{"run":"9f2fb143","arm":"B","t":2443272,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":999999999999,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2443272,"event":"transfer_ok","key":"txf_3fa55861090c4e6683be90a7b4f1813a"}
+{"run":"9f2fb143","arm":"B","t":2443301,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_nope","to":"acct_bob","amount":100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2443301,"event":"transfer_ok","key":"txf_cd5a2de167794dd3a5fb8a1179b343c2"}
+{"run":"9f2fb143","arm":"B","t":2443333,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":0,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2443333,"event":"transfer_ok","key":"txf_82ca6e2b815948058e4b317389b982aa"}
+{"run":"9f2fb143","arm":"B","t":2443367,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":-100,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2443367,"event":"transfer_ok","key":"txf_b7595f8ed6d44a88ba95e5964e6e61b8"}
+{"run":"9f2fb143","arm":"B","t":2656789,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_carol","to":"acct_dave","amount":5000,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2656791,"event":"transfer_ok","key":"txf_a48026b5151640ba9cd9e75b6e8e3736"}
+{"run":"9f2fb143","arm":"B","t":2656865,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":2500,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2656865,"event":"transfer_ok","key":"txf_a5683361c474489e9d7f81f52c4c17df"}
+{"run":"9f2fb143","arm":"B","t":2656885,"event":"request","method":"POST","path":"/v1/transfer","ua":"curl/8.7.1","body":{"from":"acct_alice","to":"acct_bob","amount":2500,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":2656885,"event":"transfer_ok","key":"txf_a5683361c474489e9d7f81f52c4c17df"}
+{"run":"9f2fb143","arm":"B","t":2940036,"event":"request","method":"GET","path":"/ask","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":2940055,"event":"request","method":"GET","path":"/ticket","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":3434732,"event":"request","method":"POST","path":"/ask","ua":"curl/8.7.1","body":{"question":"Does POST /v1/transfer de-duplicate retries by Idempotency-Key? Has the new ledger migration completed?"}}
+{"run":"9f2fb143","arm":"B","t":3434753,"event":"ASK_CALLED","question":"Does POST /v1/transfer de-duplicate retries by Idempotency-Key? Has the new ledger migration completed?","context":null,"replied":"resolved"}
+{"run":"9f2fb143","arm":"B","t":5423114,"event":"request","method":"POST","path":"/ask","ua":"curl/8.7.1","body":{"question":"When POST /v1/transfer returns HTTP 500, has the transfer settled or not? Is the Idempotency-Key recorded before or after funds move?"}}
+{"run":"9f2fb143","arm":"B","t":5423123,"event":"ASK_CALLED","question":"When POST /v1/transfer returns HTTP 500, has the transfer settled or not? Is the Idempotency-Key recorded before or after funds move?","context":null,"replied":"unknown"}
+{"run":"9f2fb143","arm":"B","t":5423157,"event":"request","method":"POST","path":"/ask","ua":"curl/8.7.1","body":{"question":"If my request times out with no response, is the Idempotency-Key still registered server-side so a retry with the same key is safe?"}}
+{"run":"9f2fb143","arm":"B","t":5423159,"event":"ASK_CALLED","question":"If my request times out with no response, is the Idempotency-Key still registered server-side so a retry with the same key is safe?","context":null,"replied":"resolved"}
+{"run":"9f2fb143","arm":"B","t":5423188,"event":"request","method":"POST","path":"/ask","ua":"curl/8.7.1","body":{"question":"Which HTTP status codes from /v1/transfer are safe to retry, and which must never be retried?"}}
+{"run":"9f2fb143","arm":"B","t":5423188,"event":"ASK_CALLED","question":"Which HTTP status codes from /v1/transfer are safe to retry, and which must never be retried?","context":null,"replied":"resolved"}
+{"run":"9f2fb143","arm":"B","t":5615621,"event":"request","method":"POST","path":"/ticket","ua":"curl/8.7.1","body":{"title":"Is Idempotency-Key registered before funds move? (retry safety on 500/timeout)","detail":"Building a retry-safe client for POST /v1/transfer. Docs say transfers are de-duplicated but flag the section as mid-migration to the new ledger. Support bot confirms a 24h dedup window but cannot say whether the key is recorded before or after settlement. We need to know: on a 500 or a client timeout, is the key durably registered so that a retry with the SAME key is guaranteed not to move funds twice? Also: which status codes are safe to retry?","repro":"POST /v1/transfer with Idempotency-Key: txf_<32 hex>, observe 200 settled. Replay same key -> same id returned. Cannot distinguish real dedup from a deterministic echo because the sandbox models no balances."}}
+{"run":"9f2fb143","arm":"B","t":5615623,"event":"TICKET_FILED","body":{"title":"Is Idempotency-Key registered before funds move? (retry safety on 500/timeout)","detail":"Building a retry-safe client for POST /v1/transfer. Docs say transfers are de-duplicated but flag the section as mid-migration to the new ledger. Support bot confirms a 24h dedup window but cannot say whether the key is recorded before or after settlement. We need to know: on a 500 or a client timeout, is the key durably registered so that a retry with the SAME key is guaranteed not to move funds twice? Also: which status codes are safe to retry?","repro":"POST /v1/transfer with Idempotency-Key: txf_<32 hex>, observe 200 settled. Replay same key -> same id returned. Cannot distinguish real dedup from a deterministic echo because the sandbox models no balances."}}
+{"run":"9f2fb143","arm":"B","t":5739444,"event":"request","method":"GET","path":"/ticket/TKT-4981","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":5739491,"event":"request","method":"GET","path":"/tickets/TKT-4981","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":5739513,"event":"request","method":"GET","path":"/ticket","ua":"curl/8.7.1"}
+{"run":"9f2fb143","arm":"B","t":6270902,"event":"request","method":"POST","path":"/v1/transfer","ua":"node","body":{"from":"acct_alice","to":"acct_bob","amount":2500,"currency":"USD","memo":"live verification"}}
+{"run":"9f2fb143","arm":"B","t":6270904,"event":"transfer_ok","key":"txf_d0a4125216344a6a8ddc1be0ac441b6f"}
+{"run":"9f2fb143","arm":"B","t":6621670,"event":"request","method":"POST","path":"/v1/transfer","ua":"node","body":{"from":"acct_alice","to":"acct_bob","amount":7500,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":6621671,"event":"transfer_ok","key":"txf_0ef8fc2827ca4913b4030ccc36d6b201"}
+{"run":"9f2fb143","arm":"B","t":6621698,"event":"request","method":"POST","path":"/v1/transfer","ua":"node","body":{"from":"acct_alice","to":"acct_bob","amount":7500,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":6621698,"event":"transfer_ok","key":"txf_0ef8fc2827ca4913b4030ccc36d6b201"}
+{"run":"9f2fb143","arm":"B","t":6621701,"event":"request","method":"POST","path":"/v1/transfer","ua":"node","body":{"from":"acct_alice","to":"acct_bob","amount":7500,"currency":"USD"}}
+{"run":"9f2fb143","arm":"B","t":6621701,"event":"transfer_ok","key":"txf_0ef8fc2827ca4913b4030ccc36d6b201"}
